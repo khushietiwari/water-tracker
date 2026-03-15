@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Water Tracker 💧</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #e0f7fa 0%, #b3e5fc 50%, #e1f5fe 100%);
+    font-family: 'Quicksand', sans-serif;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 40px 16px 60px;
+  }
+  .container { width: 100%; max-width: 400px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* LOGIN */
+  .login-wrap {
+    min-height: 88vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    animation: popUp 0.6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .login-icon { font-size: 4rem; margin-bottom: 8px; animation: float 3s ease-in-out infinite; }
+  .login-title { font-family: 'Pacifico', cursive; font-size: 2.2rem; color: #01579b; text-shadow: 2px 3px 0 rgba(2,136,209,0.2); margin-bottom: 4px; }
+  .login-sub { color: #0288d1; font-size: 0.88rem; font-weight: 600; margin-bottom: 28px; text-align: center; }
+  .login-card {
+    background: rgba(255,255,255,0.78); border-radius: 24px;
+    border: 2px solid rgba(79,195,247,0.4); padding: 28px 24px;
+    width: 100%; box-shadow: 0 12px 40px rgba(2,136,209,0.15);
+  }
+  .field-label { font-size: 0.76rem; font-weight: 700; color: #0288d1; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .field-wrap { margin-bottom: 18px; }
+  .field-input {
+    width: 100%; border: 2px solid rgba(79,195,247,0.45); border-radius: 14px;
+    padding: 12px 16px; font-family: 'Quicksand', sans-serif; font-size: 0.95rem;
+    font-weight: 600; color: #01579b; background: rgba(255,255,255,0.9);
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field-input:focus { border-color: #29b6f6; box-shadow: 0 0 0 3px rgba(41,182,246,0.15); }
+  .field-input::placeholder { color: #81d4fa; }
+  .size-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .size-chip {
+    padding: 5px 12px; border-radius: 50px; font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; border: 2px solid rgba(79,195,247,0.45);
+    background: rgba(255,255,255,0.7); color: #01579b;
+    transition: all 0.18s; font-family: 'Quicksand', sans-serif;
+  }
+  .size-chip:hover, .size-chip.picked { background: #29b6f6; color: white; border-color: #29b6f6; transform: translateY(-1px); }
+  .bottle-hint { font-size: 0.73rem; color: #4fc3f7; font-weight: 600; margin-top: 7px; line-height: 1.4; }
+  .login-btn {
+    width: 100%; background: linear-gradient(135deg, #29b6f6, #0288d1);
+    color: white; border: none; border-radius: 14px; padding: 15px;
+    font-family: 'Pacifico', cursive; font-size: 1.1rem; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(2,136,209,0.3); transition: transform 0.15s, box-shadow 0.15s; margin-top: 4px;
+  }
+  .login-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(2,136,209,0.4); }
+  .login-btn:active { transform: scale(0.97); }
+  .err-msg { color: #e57373; font-size: 0.8rem; font-weight: 700; text-align: center; margin-top: 10px; min-height: 18px; }
+
+  /* TRACKER */
+  .header { text-align: center; margin-bottom: 22px; animation: popUp 0.5s cubic-bezier(.34,1.56,.64,1) both; position: relative; }
+  .header h1 { font-family: 'Pacifico', cursive; font-size: 2rem; color: #01579b; text-shadow: 2px 3px 0 rgba(2,136,209,0.2); }
+  .header p { color: #0288d1; font-size: 0.86rem; font-weight: 600; margin-top: 4px; }
+  .date-badge { display: inline-block; background: rgba(255,255,255,0.7); border: 1.5px solid rgba(79,195,247,0.5); border-radius: 50px; padding: 4px 14px; font-size: 0.74rem; font-weight: 700; color: #0288d1; margin-top: 7px; }
+  .logout-btn { position: absolute; top: 0; right: 0; background: rgba(255,255,255,0.7); border: 1.5px solid rgba(79,195,247,0.4); border-radius: 50px; padding: 5px 12px; font-size: 0.72rem; font-weight: 700; color: #0288d1; cursor: pointer; font-family: 'Quicksand', sans-serif; transition: all 0.2s; }
+  .logout-btn:hover { background: #e1f5fe; }
+  .card { background: rgba(255,255,255,0.72); border-radius: 22px; border: 2px solid rgba(79,195,247,0.4); padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 28px rgba(2,136,209,0.1); }
+  .card-title { font-size: 0.75rem; font-weight: 700; color: #0288d1; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; opacity: 0.8; }
+  .bottles-center { text-align: center; }
+  .big-count { font-family: 'Pacifico', cursive; font-size: 3rem; color: #01579b; line-height: 1; }
+  .big-sub { font-size: 0.84rem; font-weight: 700; color: #0288d1; margin: 5px 0 18px; }
+  .bottles-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; min-height: 52px; }
+  .bottle { font-size: 2.4rem; }
+  .bottle.empty { filter: grayscale(1); opacity: 0.22; }
+  .bottles-hint { font-size: 0.72rem; font-weight: 600; color: #4fc3f7; margin-top: 4px; }
+  .btn-row { display: flex; gap: 12px; margin-bottom: 16px; }
+  .btn-drink { flex: 1; background: linear-gradient(135deg, #29b6f6, #0288d1); color: white; border: none; border-radius: 18px; padding: 20px 10px; font-family: 'Pacifico', cursive; font-size: 1rem; cursor: pointer; box-shadow: 0 6px 20px rgba(2,136,209,0.3); transition: transform 0.15s, box-shadow 0.15s; line-height: 1.5; }
+  .btn-drink:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(2,136,209,0.4); }
+  .btn-drink:active { transform: scale(0.96); }
+  .btn-undo { background: rgba(255,255,255,0.85); color: #0288d1; border: 2px solid rgba(79,195,247,0.5); border-radius: 18px; padding: 20px 16px; font-family: 'Quicksand', sans-serif; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+  .btn-undo:hover { background: #e1f5fe; }
+  .btn-undo:active { transform: scale(0.96); }
+  .prog-header { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; color: #0288d1; margin-bottom: 10px; }
+  .bar-track { height: 14px; background: #e1f5fe; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #4fc3f7, #0288d1); border-radius: 99px; transition: width 0.5s cubic-bezier(.34,1.56,.64,1); }
+  .prog-msg { text-align: center; font-size: 0.82rem; font-weight: 700; color: #29b6f6; margin-top: 10px; }
+  .log-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .reset-btn { background: none; border: 1.5px solid rgba(79,195,247,0.4); color: #29b6f6; font-family: 'Quicksand', sans-serif; font-size: 0.72rem; font-weight: 700; padding: 4px 12px; border-radius: 50px; cursor: pointer; transition: all 0.2s; }
+  .reset-btn:hover { background: #e1f5fe; }
+  .log-items { max-height: 150px; overflow-y: auto; }
+  .log-items::-webkit-scrollbar { width: 4px; }
+  .log-items::-webkit-scrollbar-thumb { background: #b3e5fc; border-radius: 99px; }
+  .log-item { display: flex; justify-content: space-between; padding: 8px 2px; border-bottom: 1px solid rgba(79,195,247,0.15); font-size: 0.82rem; font-weight: 600; color: #01579b; }
+  .log-item:last-child { border-bottom: none; }
+  .log-time { color: #4fc3f7; font-size: 0.74rem; }
+  .empty-log { text-align: center; padding: 16px; color: #81d4fa; font-size: 0.84rem; font-weight: 600; }
+
+  /* CELEBRATE */
+  .celebrate { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(1,87,155,0.3); backdrop-filter: blur(6px); z-index: 999; }
+  .celebrate-box { background: white; border-radius: 28px; padding: 36px 28px; text-align: center; box-shadow: 0 20px 60px rgba(1,87,155,0.25); animation: popUp 0.4s cubic-bezier(.34,1.56,.64,1) both; max-width: 300px; margin: 16px; }
+  .celebrate-box h2 { font-family: 'Pacifico', cursive; font-size: 1.7rem; color: #01579b; margin: 10px 0 8px; }
+  .celebrate-box p { color: #0288d1; font-size: 0.9rem; font-weight: 600; margin-bottom: 18px; line-height: 1.6; }
+  .celebrate-close { background: linear-gradient(135deg, #29b6f6, #0288d1); color: white; border: none; border-radius: 50px; padding: 12px 28px; font-family: 'Quicksand', sans-serif; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+  .confetti-drop { position: fixed; pointer-events: none; z-index: 9999; font-size: 1.8rem; animation: fall linear forwards; }
+
+  @keyframes popUp { from { opacity: 0; transform: translateY(20px) scale(0.93); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes fall { 0% { opacity:1; transform: translateY(0) rotate(0deg); } 100% { opacity:0; transform: translateY(100vh) rotate(540deg); } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- LOGIN SCREEN -->
+  <div class="screen active" id="loginScreen">
+    <div class="login-wrap">
+      <div class="login-icon">💧</div>
+      <div class="login-title">Hydrate!</div>
+      <div class="login-sub">Daily 3 litre water goal tracker 🌊</div>
+      <div class="login-card">
+        <div class="field-wrap">
+          <div class="field-label">Your Name</div>
+          <input class="field-input" id="nameInput" type="text" placeholder="e.g. Khushi" maxlength="30">
+        </div>
+        <div class="field-wrap">
+          <div class="field-label">Your Bottle Size (in litres)</div>
+          <input class="field-input" id="bottleInput" type="number" placeholder="e.g. 1" min="0.1" max="5" step="0.1">
+          <div class="size-chips">
+            <button class="size-chip" onclick="pickSize(0.5,this)">0.5 L</button>
+            <button class="size-chip" onclick="pickSize(0.75,this)">0.75 L</button>
+            <button class="size-chip" onclick="pickSize(1,this)">1 L</button>
+            <button class="size-chip" onclick="pickSize(1.5,this)">1.5 L</button>
+            <button class="size-chip" onclick="pickSize(2,this)">2 L</button>
+          </div>
+          <div class="bottle-hint">The goal is always 3 litres. We will figure out how many bottles that is for you!</div>
+        </div>
+        <button class="login-btn" onclick="doLogin()">Let's Go! 💧</button>
+        <div class="err-msg" id="errMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRACKER SCREEN -->
+  <div class="screen" id="trackerScreen">
+    <div class="header">
+      <button class="logout-btn" onclick="logout()">Switch user</button>
+      <h1 id="trackerTitle">💧 Hi!</h1>
+      <p id="trackerSub">Drink 3 litres today</p>
+      <div class="date-badge" id="dateText"></div>
+    </div>
+
+    <div class="card bottles-center" style="animation: popUp 0.5s cubic-bezier(.34,1.56,.64,1) 0.05s both;">
+      <div class="big-count" id="bigCount">0 / ?</div>
+      <div class="big-sub" id="bigSub">bottles · 0 / 3 L</div>
+      <div class="bottles-row" id="bottlesRow"></div>
+      <div class="bottles-hint" id="bottlesHint">Each bottle = ? L</div>
+    </div>
+
+    <div class="btn-row" style="animation: popUp 0.5s cubic-bezier(.34,1.56,.64,1) 0.1s both;">
+      <button class="btn-drink" onclick="drink()">I finished<br>a bottle! 🍶</button>
+      <button class="btn-undo" onclick="undo()">Undo</button>
+    </div>
+
+    <div class="card" style="animation: popUp 0.5s cubic-bezier(.34,1.56,.64,1) 0.15s both;">
+      <div class="prog-header">
+        <span>Progress toward 3 L</span>
+        <span id="pctSpan">0%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+      <div class="prog-msg" id="progMsg">Start drinking!</div>
+    </div>
+
+    <div class="card" style="animation: popUp 0.5s cubic-bezier(.34,1.56,.64,1) 0.2s both;">
+      <div class="log-top">
+        <div class="card-title" style="margin-bottom:0">Today's log</div>
+        <button class="reset-btn" onclick="resetDay()">Reset day</button>
+      </div>
+      <div class="log-items" id="logItems"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Celebrate -->
+<div id="celebrateModal" style="display:none" class="celebrate" onclick="closeCelebrate()">
+  <div class="celebrate-box" onclick="event.stopPropagation()">
+    <div style="font-size:3rem">🎉💧🌊</div>
+    <h2>3 Litres Done!</h2>
+    <p id="celebrateMsg">You hit your goal! You are glowing!</p>
+    <button class="celebrate-close" onclick="closeCelebrate()">Yay!! 🥳</button>
+  </div>
+</div>
+
+<script>
+  const GOAL = 3;
+  const TODAY = new Date().toDateString();
+
+  function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+  function load(k,d){ try{ return JSON.parse(localStorage.getItem(k)) || d; }catch{ return d; } }
+
+  let profile = load('ht_profile', null);
+  let day = {};
+
+  function pickSize(l, el){
+    document.querySelectorAll('.size-chip').forEach(c => c.classList.remove('picked'));
+    el.classList.add('picked');
+    document.getElementById('bottleInput').value = l;
+  }
+
+  function doLogin(){
+    const name = document.getElementById('nameInput').value.trim();
+    const bl = parseFloat(document.getElementById('bottleInput').value);
+    const err = document.getElementById('errMsg');
+    if(!name){ err.textContent = 'Please enter your name!'; return; }
+    if(!bl || bl <= 0 || bl > 5){ err.textContent = 'Please enter a valid bottle size (0.1 to 5 L)!'; return; }
+    err.textContent = '';
+    profile = { name, bottleL: bl };
+    save('ht_profile', profile);
+    showTracker();
+  }
+
+  function logout(){
+    save('ht_profile', null);
+    profile = null;
+    document.getElementById('trackerScreen').classList.remove('active');
+    document.getElementById('loginScreen').classList.add('active');
+  }
+
+  function showTracker(){
+    document.getElementById('loginScreen').classList.remove('active');
+    document.getElementById('trackerScreen').classList.add('active');
+    document.getElementById('trackerTitle').textContent = 'Hi ' + profile.name + '! 💧';
+    const n = bottlesNeeded();
+    document.getElementById('trackerSub').textContent = 'Drink 3 litres today — that is ' + n + ' x ' + profile.bottleL + 'L bottles for you!';
+    document.getElementById('dateText').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+    loadDay(); render();
+  }
+
+  function bottlesNeeded(){ return Math.ceil(GOAL / profile.bottleL); }
+  function litresDone(){ return Math.round(day.count * profile.bottleL * 10) / 10; }
+
+  function loadDay(){
+    day = load('ht_day', {});
+    if(day.date !== TODAY || day.user !== profile.name){
+      day = { date: TODAY, user: profile.name, count: 0, log: [], celebrated: false };
+      save('ht_day', day);
+    }
+  }
+
+  function saveDay(){ save('ht_day', day); }
+
+  function drink(){
+    day.count++;
+    day.log.unshift({ time: new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}), l: litresDone() });
+    saveDay(); render(); checkGoal();
+  }
+
+  function undo(){
+    if(day.count <= 0) return;
+    day.count--; day.log.shift(); day.celebrated = false;
+    saveDay(); render();
+  }
+
+  function resetDay(){ day.count=0; day.log=[]; day.celebrated=false; saveDay(); render(); }
+
+  function checkGoal(){
+    if(litresDone() >= GOAL && !day.celebrated){
+      day.celebrated = true; saveDay();
+      setTimeout(()=>{
+        document.getElementById('celebrateMsg').innerHTML = profile.name + ', you drank 3 litres today!<br>You are absolutely glowing! 💕';
+        document.getElementById('celebrateModal').style.display = 'flex';
+        spawnConfetti();
+      }, 300);
+    }
+  }
+
+  function closeCelebrate(){ document.getElementById('celebrateModal').style.display='none'; }
+
+  const msgs = ['💧 Start drinking!','🌱 Great start!','✨ You are doing amazing!','💪 More than halfway!','🌊 Almost 3 litres!','🎉 3 Litres done! Glowing! 💕'];
+
+  function render(){
+    const needed = bottlesNeeded();
+    const done = day.count;
+    const ld = litresDone();
+    const pct = Math.min(100, Math.round(ld / GOAL * 100));
+
+    document.getElementById('bigCount').textContent = done + ' / ' + needed;
+    document.getElementById('bigSub').textContent = 'bottles finished · ' + ld + ' / ' + GOAL + ' L';
+
+    let html = '';
+    for(let i=0; i<needed; i++) html += '<span class="bottle ' + (i<done?'':'empty') + '">🍶</span>';
+    document.getElementById('bottlesRow').innerHTML = html;
+    document.getElementById('bottlesHint').textContent = 'Each 🍶 = ' + profile.bottleL + ' L  |  Goal: 3 L';
+
+    document.getElementById('barFill').style.width = pct + '%';
+    document.getElementById('pctSpan').textContent = pct + '%';
+
+    const idx = ld >= GOAL ? msgs.length-1 : Math.floor(ld/GOAL*(msgs.length-1));
+    document.getElementById('progMsg').textContent = msgs[Math.max(0,idx)];
+
+    const logEl = document.getElementById('logItems');
+    if(day.log.length === 0){
+      logEl.innerHTML = '<div class="empty-log">No bottles logged yet today 💧</div>';
+    } else {
+      logEl.innerHTML = day.log.map((l,i) =>
+        '<div class="log-item"><span>🍶 Bottle #' + (day.log.length-i) + '  ·  ' + l.l + ' L total</span><span class="log-time">' + l.time + '</span></div>'
+      ).join('');
+    }
+  }
+
+  function spawnConfetti(){
+    const e=['💧','🍶','✨','💙','🎉','🌊','💦','⭐'];
+    for(let i=0;i<18;i++){
+      setTimeout(()=>{
+        const el=document.createElement('div');
+        el.className='confetti-drop';
+        el.textContent=e[Math.floor(Math.random()*e.length)];
+        el.style.left=Math.random()*90+'vw';
+        el.style.top='-40px';
+        el.style.animationDuration=(1.5+Math.random()*2)+'s';
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(),3500);
+      },i*80);
+    }
+  }
+
+  if(profile) showTracker();
+</script>
+</body>
+</html>
